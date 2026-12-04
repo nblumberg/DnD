@@ -1,0 +1,169 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Georgia, "Times New Roman", serif;
+  color: #eadfc8;
+  background: linear-gradient(#1b1612, #0e0b09);
+}
+
+header { text-align: center; padding: 1.5rem 1rem 0; }
+h1 { margin: 0 0 .25rem; letter-spacing: .05em; }
+.blurb { margin: 0; color: #b9a98a; font-style: italic; }
+
+main { max-width: 1000px; margin: 0 auto; padding: 1rem; }
+
+/* Stone wall holding the four panels */
+.wall {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(.5rem, 2vw, 1.5rem);
+  padding: clamp(.75rem, 3vw, 2rem);
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 2px, transparent 2px 48px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.12) 0 2px, transparent 2px 72px),
+    #5b554d;
+  border: 6px solid #2f2a25;
+  border-radius: 6px;
+  box-shadow: inset 0 0 40px rgba(0,0,0,.6);
+}
+
+.panel { text-align: center; }
+
+/* Square oak panel frame */
+.frame {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  background: #20140b;
+  border: 5px solid #6b4423;
+  border-radius: 4px;
+  box-shadow: 0 4px 10px rgba(0,0,0,.6);
+  perspective: 700px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+/* The cavity behind the hatch */
+.cavity {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 55%, #3b2a1a, #080503 75%);
+}
+.head { width: 80%; height: 80%; }
+/* Square crop of the monster art, edges softened into the dark cavity */
+.head-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 55%, transparent 72%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 55%, transparent 72%);
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,.7));
+}
+
+/* Speech bubble shown when a head barks */
+.bark {
+  position: absolute;
+  top: 6%;
+  right: 6%;
+  padding: .15rem .6rem;
+  font-size: clamp(1rem, 3.5vw, 1.8rem);
+  font-weight: bold;
+  color: #2a1a0a;
+  background: #f3e7c6;
+  border-radius: 12px;
+  opacity: 0;
+  transform: scale(.6);
+  transition: opacity .15s, transform .15s;
+  pointer-events: none;
+}
+.bark.show { opacity: 1; transform: scale(1); }
+
+/* Hinged oak hatch (hinge on the left edge) */
+.hatch {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  background:
+    repeating-linear-gradient(90deg, rgba(0,0,0,.12) 0 3px, transparent 3px 14px),
+    linear-gradient(#a8743c, #8a5a2b);
+  border-right: 3px solid #5a3818;
+  transform-origin: left center;
+  transition: transform .6s cubic-bezier(.3,.7,.3,1);
+  backface-visibility: hidden;
+}
+.hatch:focus-visible { outline: 3px solid #ffd966; outline-offset: -6px; }
+.panel.open .hatch { transform: rotateY(-115deg); }
+
+/* Hinges */
+.hatch::before, .hatch::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 14%;
+  height: 8%;
+  background: #333;
+  border-radius: 2px;
+}
+.hatch::before { top: 12%; }
+.hatch::after { bottom: 12%; }
+
+/* Wooden handle */
+.handle {
+  position: absolute;
+  right: 14%;
+  top: 50%;
+  width: 14%;
+  height: 34%;
+  transform: translateY(-50%);
+  background: linear-gradient(90deg, #4a2d14, #7a4d26, #4a2d14);
+  border-radius: 999px;
+  box-shadow: 0 2px 4px rgba(0,0,0,.6);
+}
+
+.status { text-align: center; margin-top: 1.25rem; }
+.message { min-height: 1.6em; font-style: italic; color: #cfc2a3; }
+.message.success { color: #ffd966; font-weight: bold; font-style: normal; }
+.hint { text-align: center; color: #8c7f66; font-size: .85rem; }
+
+button#reset, button#teleport-close {
+  font: inherit;
+  color: #eadfc8;
+  background: #3a2b1b;
+  border: 1px solid #6b4423;
+  border-radius: 4px;
+  padding: .4rem 1rem;
+  cursor: pointer;
+}
+button#reset:hover, button#teleport-close:hover { background: #4d3a25; }
+
+/* Teleport celebration overlay */
+.teleport {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(180,140,255,.9), rgba(30,10,60,.95));
+  z-index: 10;
+  animation: swirl 1.2s ease-out;
+}
+.teleport[hidden] { display: none; }
+.teleport-inner { max-width: 28rem; padding: 2rem; text-align: center; }
+@keyframes swirl {
+  from { opacity: 0; transform: scale(1.3) rotate(8deg); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (max-width: 560px) {
+  .wall { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hatch, .bark, .teleport { transition: none; animation: none; }
+}
