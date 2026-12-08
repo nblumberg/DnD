@@ -103,7 +103,7 @@
       actions.push(button('Remove', function () { if (confirm('Remove ' + p.name + '?')) act('remove', { id: p.id }); }, 'small'));
 
       return el('tr', { class: p.dead ? 'dead' : '' }, [
-        el('td', { text: p.name }),
+        el('td', {}, [document.createTextNode(p.name), p.speakingSince ? el('span', { class: 'badge speaking', text: 'speaking' }) : '']),
         el('td', {}, state.phase === 'lobby' ? [roleSelect, customBtn] : [document.createTextNode(p.role || '')]),
         el('td', { text: status }),
         el('td', {}, [el('span', { class: 'watch', 'data-drawn': p.drawnAt || '' })]),
@@ -118,14 +118,41 @@
     ]);
   }
 
+  // Who can an utterance be attributed to? Players, plus generic labels for people we can't name.
+  const GENERIC_SPEAKERS = ['Speaker A', 'Speaker B', 'Speaker C', 'Speaker D'];
+
+  function speakerSelect(l) {
+    const names = state.players.map(function (p) { return p.name; });
+    const options = ['Room'].concat(names, GENERIC_SPEAKERS);
+    if (options.indexOf(l.speaker) < 0) options.push(l.speaker); // e.g. a player who was removed
+    const sel = el('select', {
+      class: 'who',
+      'aria-label': 'Who said this',
+      onchange: function (e) { act('relabel', { ref: l.id, speaker: e.target.value }); },
+    }, options.map(function (o) {
+      const opt = el('option', { value: o, text: o === 'Room' ? 'Room (unknown)' : o });
+      if (o === l.speaker) opt.selected = true;
+      return opt;
+    }));
+    return sel;
+  }
+
   function logCard() {
     return el('div', { class: 'card' }, [
       el('h2', { text: 'Log' }),
       el('ul', { class: 'plain log' }, state.log.map(function (l) {
-        return el('li', { text: new Date(l.t).toLocaleTimeString() + '  ' + l.msg });
+        const when = new Date(l.t).toLocaleTimeString() + '  ';
+        if (l.kind !== 'speech') return el('li', { text: when + l.msg });
+        const kids = [document.createTextNode(when + '\u{1F399} '), speakerSelect(l), document.createTextNode(': ' + l.text)];
+        if (l.attribution === 'line-match') kids.push(el('span', { class: 'badge', title: 'Matched: ' + l.matchedLine, text: 'matched line' }));
+        else if (l.attribution === 'speaking-hint') kids.push(el('span', { class: 'badge', title: 'Their speaking button was on', text: 'speaking button' }));
+        return el('li', { class: 'speech' }, kids);
       })),
     ]);
   }
+
+  // Built once so its controls (and any live text) survive the re-renders below.
+  const micCard = Transcriber.init(key);
 
   function render() {
     if (!state) return;
@@ -134,7 +161,7 @@
     const y = window.scrollY;
     app.replaceChildren(
       el('div', { class: 'grid' }, [
-        el('div', {}, [controls(), timerCard(), storyTracker()]),
+        el('div', {}, [controls(), timerCard(), storyTracker(), micCard]),
         el('div', {}, [playersTable(), logCard()]),
       ])
     );
@@ -167,7 +194,7 @@
   }
   setInterval(tick, 200);
 
-  connect('/api/events?key=' + encodeURIComponent(key), function (s) { state = s; render(); }, function () {
+  connect('/api/events?key=' + encodeURIComponent(key), function (s) { state = s; Transcriber.update(s); render(); }, function () {
     app.replaceChildren(el('div', { class: 'card center' }, [el('p', { text: 'The DM key was rejected. Check the URL printed by the server.' })]));
   });
 })();

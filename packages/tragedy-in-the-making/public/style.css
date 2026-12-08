@@ -127,3 +127,61 @@ td select, td input[type=text] { padding: .3rem; font-size: .9rem; }
 .watch.t-green  { background: #2f6b3a; color: #e6ffe9; }
 .watch.t-yellow { background: #e8c872; color: #3a2a00; }
 .watch.t-red    { background: #c0392b; color: #fff; }
+
+/* Recording banner, transcription, export links */
+.banner {
+  background: #5a1f1f;
+  border: 1px solid #d98b8b;
+  border-radius: 10px;
+  padding: .5rem .8rem;
+  margin-bottom: 1rem;
+  text-align: center;
+  font-size: .95rem;
+}
+.banner::before { content: "\25CF  "; color: #ff6b6b; }
+.live { min-height: 1.2em; font-style: italic; color: #cdb9c6; }
+.log li.speech { color: #ffe9a8; }
+a.btn {
+  display: inline-block;
+  padding: .5rem .8rem;
+  margin: .25rem .5rem 0 0;
+  color: inherit;
+  text-decoration: none;
+  background: #5a2a4a;
+  border: 1px solid #e8c872;
+  border-radius: 10px;
+  font-size: .95rem;
+}
+
+/* Speaker attribution in the DM log */
+select.who {
+  width: auto;
+  padding: .1rem .3rem;
+  font-size: .85rem;
+  color: #ffe9a8;
+  background: rgba(0,0,0,.45);
+  border: 1px solid #b79ab0;
+  border-radius: 6px;
+}
+.badge {
+  margin-left: .4rem;
+  padding: .05rem .4rem;
+  font-size: .75rem;
+  color: #3a2a00;
+  background: #e8c872;
+  border-radius: 999px;
+}
+label.check { display: block; margin-top: .6rem; font-size: .9rem; cursor: pointer; }
+label.check input { width: auto; margin-right: .3rem; }
+
+/* "I'm speaking" button on player screens, and the DM-side indicator */
+button.speaking-on {
+  background: #8f1f1f;
+  border-color: #ff9c9c;
+  font-size: 1.3rem;
+  padding: 1.1rem 1rem;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+@keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(255,107,107,.35); } }
+.badge.speaking { background: #ff6b6b; color: #3a0000; animation: pulse 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { button.speaking-on, .badge.speaking { animation: none; } }

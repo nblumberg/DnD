@@ -103,10 +103,35 @@
     ]);
   }
 
+  // A hint for the recording: tap when you start talking, tap again when done (it also times out).
+  function speakingCard() {
+    const on = Boolean(state.you.speakingSince);
+    return el('div', { class: 'card' }, [
+      el('button', {
+        class: on ? 'speaking-on' : 'primary',
+        'aria-pressed': String(on),
+        text: on ? 'Speaking\u2026 tap when you\u2019re done' : 'I\u2019m speaking',
+        onclick: function () { post('/api/speaking', { id: state.you.id, on: !on }); },
+      }),
+      el('p', { class: 'muted center', text: 'Tap before you speak so the recording knows it\u2019s you. It switches off by itself after 20 seconds.' }),
+    ]);
+  }
+
   function render() {
     if (!state || !state.you) return;
-    const you = state.you;
     app.replaceChildren();
+    if (state.recording) {
+      app.append(el('div', { class: 'banner', text: 'This session is being recorded and transcribed.' }));
+    }
+    if (state.recording) app.append(speakingCard());
+    renderPhase();
+    // Spike: experimental per-player microphone (only offered where the browser allows it).
+    // (A top-level `const` isn't a window property, so test with typeof.)
+    if (typeof PhoneMic !== 'undefined' && PhoneMic.supported()) app.append(PhoneMic.card(state.you.id));
+  }
+
+  function renderPhase() {
+    const you = state.you;
 
     if (state.phase === 'lobby') {
       app.append(roleCard(), el('div', { class: 'card center' }, [
