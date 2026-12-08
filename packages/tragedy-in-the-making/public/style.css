@@ -1,0 +1,129 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Georgia, "Times New Roman", serif;
+  color: #f0e6d2;
+  background: #140a12;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Fixed full-screen art behind everything (a pseudo-element, since
+   background-attachment: fixed is unreliable on iOS Safari). */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(rgba(20,10,18,.55), rgba(20,10,18,.75)),
+    url("images/background.webp") 70% 30% / cover no-repeat;
+}
+
+main { max-width: 640px; margin: 0 auto; padding: 1rem; }
+main.wide { max-width: 1000px; }
+
+h1 { margin: .5rem 0 0; text-align: center; font-size: 1.5rem; letter-spacing: .04em; }
+h2 { margin: 0 0 .5rem; font-size: 1.1rem; color: #e8c872; }
+.sub { text-align: center; margin: .25rem 0 1rem; color: #b79ab0; font-style: italic; }
+
+.card {
+  background: rgba(20,10,18,.72);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  border: 1px solid rgba(232,200,114,.3);
+  border-radius: 12px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.role { font-size: 1.5rem; font-weight: bold; text-align: center; color: #ffd966; }
+
+.line {
+  font-size: 1.6rem;
+  line-height: 1.35;
+  text-align: center;
+  padding: 1rem .5rem;
+  font-style: italic;
+}
+
+.stopwatch { text-align: center; font-size: 2rem; font-variant-numeric: tabular-nums; }
+.stopwatch small { display: block; font-size: .8rem; color: #b79ab0; }
+
+.eggtimer { text-align: center; }
+.eggtimer .time { font-size: 2.4rem; font-variant-numeric: tabular-nums; }
+.bar { height: 10px; background: rgba(255,255,255,.12); border-radius: 5px; overflow: hidden; }
+.bar > div { height: 100%; background: #6bc16b; transition: width .25s linear, background .25s; }
+.bar.warn > div { background: #e8c872; }
+.bar.danger > div { background: #d9534f; }
+
+button, input, select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  display: block;
+  width: 100%;
+  padding: .9rem 1rem;
+  margin: .5rem 0 0;
+  font-size: 1.1rem;
+  background: #5a2a4a;
+  border: 1px solid #e8c872;
+  border-radius: 10px;
+  cursor: pointer;
+}
+button:active { background: #7a3a64; }
+button.primary { background: #2f6b3a; border-color: #8fd19a; font-size: 1.3rem; padding: 1.1rem 1rem; }
+button.danger { background: #5a1f1f; border-color: #d98b8b; }
+button.small { display: inline-block; width: auto; padding: .35rem .7rem; font-size: .9rem; margin: 0 .25rem 0 0; }
+button:disabled { opacity: .4; cursor: default; }
+
+input[type=text], select {
+  width: 100%;
+  padding: .8rem;
+  font-size: 1.1rem;
+  background: rgba(0,0,0,.35);
+  border: 1px solid #b79ab0;
+  border-radius: 8px;
+}
+
+.muted { color: #b79ab0; }
+.center { text-align: center; }
+.dead { text-decoration: line-through; opacity: .6; }
+.error { color: #ff9c9c; text-align: center; min-height: 1.2em; }
+
+ul.plain { list-style: none; margin: 0; padding: 0; }
+ul.plain li { padding: .3rem 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+
+.verdict { font-size: 1.4rem; text-align: center; font-weight: bold; }
+.verdict.success { color: #8fd19a; }
+.verdict.failure { color: #ff9c9c; }
+
+/* DM console */
+.grid { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+@media (min-width: 800px) { .grid { grid-template-columns: 1fr 1fr; } }
+.tally { display: flex; gap: 1rem; justify-content: center; font-size: 1.4rem; }
+.tally div { text-align: center; }
+.row { display: flex; gap: .5rem; flex-wrap: wrap; }
+.row button { flex: 1; min-width: 8rem; }
+table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+th, td { text-align: left; padding: .4rem .3rem; border-bottom: 1px solid rgba(255,255,255,.1); vertical-align: top; }
+td select, td input[type=text] { padding: .3rem; font-size: .9rem; }
+.log { max-height: 16rem; overflow-y: auto; font-size: .85rem; }
+.log li { color: #cdb9c6; }
+
+/* DM table: how long a player has held their current line */
+.watch.t-green, .watch.t-yellow, .watch.t-red {
+  display: inline-block;
+  min-width: 3.5rem;
+  padding: .1rem .5rem;
+  border-radius: 999px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: bold;
+}
+.watch.t-green  { background: #2f6b3a; color: #e6ffe9; }
+.watch.t-yellow { background: #e8c872; color: #3a2a00; }
+.watch.t-red    { background: #c0392b; color: #fff; }
