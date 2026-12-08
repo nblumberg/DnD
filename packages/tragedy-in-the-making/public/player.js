@@ -124,6 +124,9 @@
       app.append(el('div', { class: 'banner', text: 'This session is being recorded and transcribed.' }));
     }
     if (state.recording) app.append(speakingCard());
+    if (state.pausedAt && state.phase === 'playing') {
+      app.append(el('div', { class: 'banner', text: 'The play is paused. Timers are stopped.' }));
+    }
     renderPhase();
     // Spike: experimental per-player microphone (only offered where the browser allows it).
     // (A top-level `const` isn't a window property, so test with typeof.)
@@ -204,7 +207,7 @@
     if (!state || state.phase !== 'playing') return;
     const egg = document.getElementById('egg');
     if (egg && state.deadline) {
-      const left = state.deadline - now();
+      const left = state.deadline - (state.pausedAt || now());
       egg.textContent = mmss(left);
       const frac = Math.max(0, Math.min(1, left / state.timerMs));
       document.getElementById('barfill').style.width = (frac * 100) + '%';
@@ -212,7 +215,7 @@
       bar.className = 'bar' + (frac < 0.2 ? ' danger' : frac < 0.5 ? ' warn' : '');
     }
     const watch = document.getElementById('watch');
-    if (watch && state.you && state.you.drawnAt) watch.textContent = secs(now() - state.you.drawnAt);
+    if (watch && state.you && state.you.drawnAt) watch.textContent = secs((state.pausedAt || now()) - state.you.drawnAt);
   }
   setInterval(tick, 200);
 

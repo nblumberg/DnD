@@ -31,6 +31,9 @@
         button('Start the play', function () { act('start'); }, 'primary')
       );
     } else if (state.phase === 'playing') {
+      kids.push(state.pausedAt
+        ? button('Resume timers', function () { act('resume'); }, 'primary')
+        : button('Pause timers', function () { act('pause'); }));
       kids.push(button('End the play (wrap it up)', function () { act('end'); }, 'danger'));
     } else {
       kids.push(button('New performance (keep players)', function () { act('rematch'); }, 'primary'));
@@ -38,7 +41,7 @@
     kids.push(button('Clear everything (new session)', function () {
       if (confirm('Remove all players and start over?')) act('new-session');
     }, 'danger'));
-    return el('div', { class: 'card' }, [el('h2', { text: 'Phase: ' + state.phase }), el('div', { class: 'row' }, kids)]);
+    return el('div', { class: 'card' }, [el('h2', { text: 'Phase: ' + state.phase + (state.pausedAt ? ' (timers paused)' : '') }), el('div', { class: 'row' }, kids)]);
   }
 
   function storyTracker() {
@@ -173,7 +176,7 @@
     if (!state) return;
     const egg = document.getElementById('egg');
     if (egg && state.phase === 'playing' && state.deadline) {
-      const left = state.deadline - now();
+      const left = state.deadline - (state.pausedAt || now());
       egg.textContent = mmss(left);
       const frac = Math.max(0, Math.min(1, left / state.timerMs));
       document.getElementById('barfill').style.width = (frac * 100) + '%';
@@ -182,7 +185,7 @@
     document.querySelectorAll('.watch').forEach(function (w) {
       const t = Number(w.getAttribute('data-drawn'));
       if (t && state.phase === 'playing') {
-        const ms = now() - t;
+        const ms = (state.pausedAt || now()) - t;
         w.textContent = secs(ms);
         // Highlight only (no automatic penalty): green < 1 min, yellow < 2 min, red from 2 min.
         w.className = 'watch ' + (ms < 60000 ? 't-green' : ms < 120000 ? 't-yellow' : 't-red');

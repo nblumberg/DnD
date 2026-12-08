@@ -39,6 +39,7 @@ function freshState() {
     successes: 0,
     failures: 0,
     deadline: null,
+    pausedAt: null, // set while the DM has paused all timers
     recording: null, // { engine: 'web-speech' | 'whisper' } while the DM is capturing audio
     spans: new Map(), // player id -> [{ start, end | null }] while they said they were speaking
   };
@@ -168,6 +169,25 @@ function draw(p) {
   }
 }
 
+// Pause freezes every clock (egg timer, line stopwatches, speaking hints); resuming shifts their
+// start times forward by the pause length so no time is lost or gained.
+function setPaused(on) {
+  if (state.phase !== 'playing') return;
+  if (on && !state.pausedAt) {
+    state.pausedAt = Date.now();
+    log('The DM paused all timers.');
+  } else if (!on && state.pausedAt) {
+    const shift = Date.now() - state.pausedAt;
+    state.pausedAt = null;
+    if (state.deadline) state.deadline += shift;
+    for (const p of state.players.values()) {
+      if (p.drawnAt) p.drawnAt += shift;
+      if (p.speakingSince) p.speakingSince += shift;
+    }
+    log(`The DM resumed the timers (paused ${(shift / 1000).toFixed(0)}s).`);
+  }
+}
+
 function resetTimer() { state.deadline = Date.now() + TIMER_MS; }
 
 function checkEnd() {
@@ -177,6 +197,7 @@ function checkEnd() {
   if (done) {
     state.phase = 'verdict';
     state.deadline = null;
+    state.pausedAt = null;
     log('The play is over. Time for Endelyn’s verdict.');
   }
 }
@@ -229,7 +250,7 @@ function startPlay() {
 }
 
 function deliver(p) {
-  if (state.phase !== 'playing' || p.dead || !p.line) return;
+  if (state.phase !== 'playing' || state.pausedAt || p.dead || !p.line) return;
   const ms = Date.now() - p.drawnAt;
   p.delivered.push({ line: p.line, ms, at: Date.now() });
   log(`${p.name} delivered "${p.line}" (${(ms / 1000).toFixed(1)}s).`);
@@ -239,7 +260,7 @@ function deliver(p) {
 }
 
 function die(p) {
-  if (state.phase !== 'playing' || p.dead) return;
+  if (state.phase !== 'playing' || state.pausedAt || p.dead) return;
   p.dead = true;
   p.line = null;
   p.drawnAt = null;
@@ -250,10 +271,10 @@ function die(p) {
 setInterval(() => {
   let expired = false;
   for (const p of state.players.values()) {
-    if (p.speakingSince && Date.now() - p.speakingSince > SPEAK_MAX_MS) { setSpeaking(p, false); expired = true; }
+    if (!state.pausedAt && p.speakingSince && Date.now() - p.speakingSince > SPEAK_MAX_MS) { setSpeaking(p, false); expired = true; }
   }
   if (expired) broadcast();
-  if (state.phase === 'playing' && state.deadline && Date.now() > state.deadline) {
+  if (state.phase === 'playing' && !state.pausedAt && state.deadline && Date.now() > state.deadline) {
     state.failures += 1;
     log('Too long without a line: Stagefright rattles his scepter. (+1 failure)');
     resetTimer();
@@ -275,6 +296,7 @@ function playerView(id) {
     phase: state.phase,
     timerMs: TIMER_MS,
     deadline: state.deadline,
+    pausedAt: state.pausedAt,
     linesLeft: state.bag.length,
     you: me && {
       id: me.id,
@@ -298,6 +320,7 @@ function dmView() {
     phase: state.phase,
     timerMs: TIMER_MS,
     deadline: state.deadline,
+    pausedAt: state.pausedAt,
     linesLeft: state.bag.length,
     totalLines: LINES.length,
     successes: state.successes,
@@ -516,11 +539,13 @@ async function handleApi(req, res, url) {
         break;
       case 'deliver': if (p) deliver(p); break;
       case 'dead': if (p) die(p); break;
-      case 'end': if (state.phase === 'playing') { state.phase = 'verdict'; state.deadline = null; log('The DM ended the play.'); } break;
+      case 'pause': setPaused(true); break;
+      case 'resume': setPaused(false); break;
+      case 'end': if (state.phase === 'playing') { state.phase = 'verdict'; state.deadline = null; state.pausedAt = null; log('The DM ended the play.'); } break;
       case 'remove': if (p) { state.players.delete(p.id); state.spans.delete(p.id); log(`${p.name} was removed.`); } break;
       case 'rematch': { // back to the lobby, keep the players but clear roles and progress
         for (const q of state.players.values()) Object.assign(q, { role: null, line: null, drawnAt: null, dead: false, delivered: [] });
-        Object.assign(state, { phase: 'lobby', bag: [], successes: 0, failures: 0, deadline: null });
+        Object.assign(state, { phase: 'lobby', bag: [], successes: 0, failures: 0, deadline: null, pausedAt: null });
         log('New performance: back to the lobby.');
         break;
       }
