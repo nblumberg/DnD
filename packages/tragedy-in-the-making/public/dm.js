@@ -172,6 +172,18 @@
     tick();
   }
 
+  // Rattle when the egg timer runs out (the server counts expiries). Not on first load, and silently
+  // skipped if the sound file is missing or the browser hasn't allowed audio yet.
+  let lastExpired = null;
+  const rattle = new Audio('/sounds/freesound_community-rattling-of-cans-94708.mp3');
+  function checkExpired() {
+    if (lastExpired !== null && state.expiredCount > lastExpired) {
+      rattle.currentTime = 0;
+      rattle.play().catch(function () {});
+    }
+    lastExpired = state.expiredCount;
+  }
+
   function tick() {
     if (!state) return;
     const egg = document.getElementById('egg');
@@ -197,7 +209,7 @@
   }
   setInterval(tick, 200);
 
-  connect('/api/events?key=' + encodeURIComponent(key), function (s) { state = s; Transcriber.update(s); render(); }, function () {
+  connect('/api/events?key=' + encodeURIComponent(key), function (s) { state = s; Transcriber.update(s); checkExpired(); render(); }, function () {
     app.replaceChildren(el('div', { class: 'card center' }, [el('p', { text: 'The DM key was rejected. Check the URL printed by the server.' })]));
   });
 })();

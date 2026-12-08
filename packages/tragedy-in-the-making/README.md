@@ -24,6 +24,8 @@ Options (environment variables): `PORT` (default 3000), `DM_KEY` (fixed DM key),
 2. The DM rolls roles (no duplicates until all 8 are used) or picks them, then starts the play.
 3. Each player gets a line and a stopwatch. They tap **I said my line** to draw the next one.
 4. The shared egg timer resets on each delivered line. If it runs out, a failure is tallied automatically.
+   The DM console also plays `public/sounds/freesound_community-rattling-of-cans-94708.mp3` (a rattling-cans sound; it is silent
+   if missing). Browsers only allow sound after the page has been clicked once.
 5. The DM can **Pause timers** (and resume): the egg timer, every line stopwatch and speaking hints freeze, players see a
    paused banner, and line delivery is blocked until resumed. No time is lost or gained.
 6. The DM tallies successes and failures. Players who meet a tragic end stop drawing lines.

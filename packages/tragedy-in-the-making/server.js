@@ -39,6 +39,7 @@ function freshState() {
     successes: 0,
     failures: 0,
     deadline: null,
+    expiredCount: 0, // times the egg timer has run out (the DM console plays a sound on each)
     pausedAt: null, // set while the DM has paused all timers
     recording: null, // { engine: 'web-speech' | 'whisper' } while the DM is capturing audio
     spans: new Map(), // player id -> [{ start, end | null }] while they said they were speaking
@@ -276,6 +277,7 @@ setInterval(() => {
   if (expired) broadcast();
   if (state.phase === 'playing' && !state.pausedAt && state.deadline && Date.now() > state.deadline) {
     state.failures += 1;
+    state.expiredCount += 1;
     log('Too long without a line: Stagefright rattles his scepter. (+1 failure)');
     resetTimer();
     broadcast();
@@ -321,6 +323,7 @@ function dmView() {
     timerMs: TIMER_MS,
     deadline: state.deadline,
     pausedAt: state.pausedAt,
+    expiredCount: state.expiredCount,
     linesLeft: state.bag.length,
     totalLines: LINES.length,
     successes: state.successes,
@@ -360,6 +363,7 @@ const MIME = {
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
   '.webp': 'image/webp',
+  '.mp3': 'audio/mpeg',
 };
 
 function json(res, code, obj) {
