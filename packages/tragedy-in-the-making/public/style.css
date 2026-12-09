@@ -185,3 +185,32 @@ button.speaking-on {
 @keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(255,107,107,.35); } }
 .badge.speaking { background: #ff6b6b; color: #3a0000; animation: pulse 1.2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { button.speaking-on, .badge.speaking { animation: none; } }
+
+/* Player screen: slim playbill-style role row and the timer card */
+.cast-row { display: flex; align-items: baseline; flex-wrap: nowrap; gap: .6rem; width: 100%; }
+/* One line always: the role name wraps first, then the player name; the button never shrinks. */
+.cast-row .role { font-size: 1.25rem; text-align: left; min-width: 0; flex: 0 4 auto; overflow-wrap: anywhere; }
+.cast-row .played-by { font-style: italic; color: #c9b0c3; min-width: 0; flex: 1 1 auto; text-align: right; overflow-wrap: anywhere; }
+.cast-row.editable { cursor: pointer; }
+.cast-row .edit-icon { font-size: .95rem; color: #c9b0c3; white-space: nowrap; }
+.cast-row.editable:hover .edit-icon, .cast-row.editable:focus-visible .edit-icon { color: #ffd966; }
+.paused-note { text-align: center; font-weight: bold; color: #ffd966; margin-bottom: .7rem; padding-bottom: .6rem; border-bottom: 1px solid rgba(255,255,255,.1); }
+/* Full width, same size as the primary "I said my line" button. */
+.role-card > button.danger { margin: .6rem 0 0; padding: 1.1rem 1rem; font-size: 1.3rem; }
+.timers .timer-row + .timer-row { margin-top: .9rem; padding-top: .7rem; border-top: 1px solid rgba(255,255,255,.1); }
+.timers .timer-row { text-align: center; }
+.timers .time { font-size: 2.2rem; font-variant-numeric: tabular-nums; }
+.heat-green { color: #6bc16b; }
+.heat-yellow { color: #e8c872; }
+.heat-red { color: #ff6b6b; }
+.timers.paused { border-color: #ffd966; }
+
+/* The troupe: one row per member, never wrapping; the pieces inside wrap instead. */
+.troupe-row { display: flex; align-items: baseline; flex-wrap: nowrap; gap: .6rem; width: 100%; }
+.troupe-row > span { min-width: 0; overflow-wrap: anywhere; }
+.troupe-role { flex: 1 1 0; font-weight: bold; color: #ffd966; }
+.troupe-player { flex: 1 1 0; font-style: italic; color: #c9b0c3; text-align: right; }
+.troupe-row.with-line .troupe-line { flex: 3 1 0; }
+.troupe-row.with-line .troupe-role { flex: 2 1 0; }
+.troupe-row.with-line .troupe-player { flex: 2 1 0; }
+li.dead .troupe-row { opacity: .5; text-decoration: line-through; }

@@ -332,7 +332,7 @@ function playerView(id) {
     others: state.phase === 'playing'
       ? [...state.players.values()]
         .filter((p) => p.id !== id && !p.dead && p.line)
-        .map((p) => ({ name: p.name, role: p.role, line: p.line }))
+        .map((p) => ({ name: p.name, role: p.role, line: p.line, drawnAt: p.drawnAt }))
       : [],
     verdict: verdict(),
     recording: Boolean(state.recording),
