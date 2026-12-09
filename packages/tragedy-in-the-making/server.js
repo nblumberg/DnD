@@ -291,9 +291,25 @@ function verdict() {
   return state.successes > state.failures ? 'success' : 'failure'; // a tie is a failure
 }
 
+// Changes whenever a page, script or stylesheet is edited, so open player pages can reload themselves
+// instead of running stale code (images and sounds don't count).
+let versionCache = { at: 0, value: '' };
+function assetVersion() {
+  if (Date.now() - versionCache.at < 2000) return versionCache.value;
+  let newest = 0;
+  try {
+    for (const f of fs.readdirSync(PUBLIC_DIR)) {
+      if (/\.(js|html|css)$/.test(f)) newest = Math.max(newest, fs.statSync(path.join(PUBLIC_DIR, f)).mtimeMs);
+    }
+  } catch (e) { /* keep whatever we have */ }
+  versionCache = { at: Date.now(), value: String(Math.round(newest)) };
+  return versionCache.value;
+}
+
 function playerView(id) {
   const me = state.players.get(id);
   return {
+    version: assetVersion(),
     serverNow: Date.now(),
     phase: state.phase,
     timerMs: TIMER_MS,
@@ -311,6 +327,13 @@ function playerView(id) {
       speakingSince: me.speakingSince,
     },
     cast: [...state.players.values()].map((p) => ({ name: p.name, role: p.role, dead: p.dead })),
+    // The other players' held (undelivered) lines, so players can ad lib openings for each other.
+    // Only sent while the play is on, and never includes your own (you already have it).
+    others: state.phase === 'playing'
+      ? [...state.players.values()]
+        .filter((p) => p.id !== id && !p.dead && p.line)
+        .map((p) => ({ name: p.name, role: p.role, line: p.line }))
+      : [],
     verdict: verdict(),
     recording: Boolean(state.recording),
   };

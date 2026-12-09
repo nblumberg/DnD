@@ -6,6 +6,7 @@
   const KEY = 'tragedy.playerId';
 
   let state = null;
+  let loadedVersion = null; // asset version when this page first got state
 
   function showJoin(message) {
     app.replaceChildren();
@@ -28,7 +29,15 @@
   }
 
   function start(id) {
-    connect('/api/events?id=' + encodeURIComponent(id), function (s) { state = s; render(); }, function () {
+    connect('/api/events?id=' + encodeURIComponent(id), function (s) {
+      // The server's pages/scripts changed since this one loaded (an update or restart): reload.
+      if (s.version) {
+        if (loadedVersion === null) loadedVersion = s.version;
+        else if (s.version !== loadedVersion) { location.reload(); return; }
+      }
+      state = s;
+      render();
+    }, function () {
       localStorage.removeItem(KEY);
       state = null;
       showJoin('The theater has been reset. Please join again.');
@@ -98,7 +107,23 @@
     return el('div', { class: 'card' }, [
       el('h2', { text: 'Lines delivered: ' + d.length + ' (avg ' + secs(averageMs(d)) + ')' }),
       el('ul', { class: 'plain' }, d.slice().reverse().map(function (x) {
-        return el('li', { text: x.line + ' — ' + secs(x.ms) });
+        return el('li', { text: x.line + ' \u2014 ' + secs(x.ms) });
+      })),
+    ]);
+  }
+
+  // What the others still have to say, so you can ad lib an opening for them.
+  function othersCard() {
+    const o = state.others || [];
+    if (!o.length) return null;
+    return el('div', { class: 'card' }, [
+      el('h2', { text: 'Their lines to come' }),
+      el('p', { class: 'muted', text: 'Steer the scene so they get an opening for these.' }),
+      el('ul', { class: 'plain' }, o.map(function (x) {
+        return el('li', {}, [
+          el('strong', { text: x.name + (x.role ? ' (' + x.role + ')' : '') }),
+          document.createTextNode(': \u201C' + x.line + '\u201D'),
+        ]);
       })),
     ]);
   }
@@ -188,6 +213,8 @@
 
     const h = historyCard();
     if (h) app.append(h);
+    const oc = othersCard();
+    if (oc) app.append(oc);
 
     if (!you.dead) {
       app.append(el('button', {
