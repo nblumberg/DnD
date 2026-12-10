@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Astronomer's Throne</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>The Astronomer&rsquo;s Throne</h1>
+  <p class="blurb">A fixed telescope sits on a ledge beyond the throne, pointed at a cloud-covered sky.</p>
+</header>
+
+<main>
+  <fieldset class="variants">
+    <legend>How well do the stargazers know the sky?</legend>
+    <label><input type="radio" name="variant" value="stars"> Just stars</label>
+    <label><input type="radio" name="variant" value="lines"> Stars and constellation lines</label>
+    <label><input type="radio" name="variant" value="art"> Lines and pictures</label>
+  </fieldset>
+
+  <div id="layout" class="layout">
+    <section class="scope-area">
+      <div id="stage" class="stage" tabindex="0" aria-label="Telescope view. Drag, or use the arrow keys, to move the telescope across the sky.">
+        <img class="nebula" src="images/sky-nebula.webp" alt="" draggable="false">
+        <img id="sky" class="sky" src="images/starfield-stars.svg" alt="" draggable="false">
+        <div id="clouds" class="clouds"></div>
+        <div id="ring" class="ring"></div>
+      </div>
+
+      <div class="status">
+        <div id="pips" class="pips" aria-label="Runes glowing on the throne"></div>
+        <p id="message" class="message" aria-live="polite">Drag the telescope across the sky.</p>
+      </div>
+
+      <section id="throne" class="throne" aria-label="The runes on the throne">
+        <div class="throne-art">
+          <img class="throne-base" src="images/carvings.webp" alt="The carved face of the Astronomer's Throne">
+          <div id="runes"></div>
+          <svg id="throne-svg" viewBox="0 0 1700 2200" aria-hidden="true">
+            <defs>
+              <radialGradient id="flare">
+                <stop offset="0" stop-color="#ffffff"/>
+                <stop offset=".2" stop-color="#9ff6ff" stop-opacity=".95"/>
+                <stop offset=".55" stop-color="#2fd0ff" stop-opacity=".35"/>
+                <stop offset="1" stop-color="#2fd0ff" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <g id="segments"></g>
+            <g id="nodes"></g>
+          </svg>
+        </div>
+        <p id="portal" class="portal" hidden>A point of light travels the runes, leaving glowing lines between them. A swirl of blue energy opens before the chair, and a faint voice calls, &ldquo;Help me.&rdquo; The portal stays open for 1 minute.</p>
+      </section>
+
+      <div class="status">
+        <button id="reset" type="button">Point the telescope back at the start</button>
+      </div>
+
+      <details class="inscription">
+        <summary>The inscription on the throne</summary>
+        <p>Begin with symbol of the queen,<br>
+        Then move to where the wine was spilled,<br>
+        Return the drink back to its glass,<br>
+        Then find the marksman wise and skilled,<br>
+        Follow where arrow would meet its mark,<br>
+        Across the sky above,<br>
+        Find who sleeps below the harp,<br>
+        Then end your search with love.</p>
+      </details>
+    </section>
+
+  </div>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
