@@ -1,0 +1,115 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Georgia, "Times New Roman", serif;
+  color: #dbe4ff;
+  background: #03050c;
+}
+/* Scene artwork behind everything (a fixed layer, since background-attachment: fixed is unreliable on iOS). */
+body::before {
+  content: "";
+  position: fixed; inset: 0; z-index: -1;
+  background:
+    linear-gradient(rgba(3,5,12,.45), rgba(3,5,12,.7)),
+    url("images/scene.webp") center / cover no-repeat;
+}
+
+header { text-align: center; padding: 1.5rem 1rem 0; }
+h1 { margin: 0 0 .25rem; letter-spacing: .05em; }
+.blurb { margin: 0; color: #93a3cc; font-style: italic; }
+
+main { max-width: 1280px; margin: 0 auto; padding: 1rem; }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-items: start; }
+
+/* The sky: a portrait stage (the artwork is 1700 x 2200) sized to fit the window height.
+   The telescope is a clear circle in a cover layer. */
+.scope-area { justify-self: center; width: min(100%, calc((100vh - 9rem) * 1700 / 2200)); min-width: min(100%, 280px); }
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1700 / 2200;
+  overflow: hidden;
+  border: 4px solid #26335a;
+  border-radius: 8px;
+  background: #03050d;
+  touch-action: none;       /* dragging must not scroll the page */
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.stage:active { cursor: grabbing; }
+.stage:focus-visible { outline: 2px solid #7fc8ff; outline-offset: 2px; }
+
+.nebula, .sky { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* The carved throne face covers the sky, with a round hole (set from script.js through --sx, --sy and --sr). */
+.clouds {
+  position: absolute; inset: 0; pointer-events: none;
+  /* Plain dark cloud cover, except in "Lines and pictures" mode (below). */
+  background:
+    radial-gradient(ellipse at 18% 28%, rgba(60,70,95,.55), transparent 45%),
+    radial-gradient(ellipse at 72% 62%, rgba(50,60,85,.5), transparent 50%),
+    radial-gradient(ellipse at 45% 85%, rgba(55,65,90,.45), transparent 40%),
+    #0a0d14;
+  -webkit-mask-image: radial-gradient(circle at var(--sx, 50%) var(--sy, 50%), transparent var(--sr, 100px), #000 calc(var(--sr, 100px) + 3px));
+          mask-image: radial-gradient(circle at var(--sx, 50%) var(--sy, 50%), transparent var(--sr, 100px), #000 calc(var(--sr, 100px) + 3px));
+}
+
+/* In "Lines and pictures" mode the carved throne face covers the sky instead. */
+.stage[data-variant="art"] .clouds {
+  background:
+    linear-gradient(rgba(3,5,12,.35), rgba(3,5,12,.35)),
+    url("images/carvings.webp") center / 100% 100% no-repeat,
+    #0a0d14;
+}
+
+/* The telescope rim. */
+.ring {
+  position: absolute; pointer-events: none;
+  aspect-ratio: 1 / 1; border-radius: 50%;
+  border: 3px solid #8a7a52;
+  box-shadow: 0 0 0 2px #2a2415, inset 0 0 18px rgba(0,0,0,.7), 0 0 14px rgba(0,0,0,.8);
+}
+
+.status { text-align: center; margin-top: .75rem; }
+.message { min-height: 1.5em; margin: .5rem 0; color: #93a3cc; font-style: italic; }
+.pips { display: flex; justify-content: center; gap: .5rem; }
+.pip {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: #141b33; border: 1px solid #3a4a80;
+  transition: background .3s, box-shadow .3s;
+}
+.pip.lit { background: #7fd8ff; border-color: #cfeeff; box-shadow: 0 0 10px #7fd8ff; }
+
+button {
+  font: inherit; color: inherit; cursor: pointer;
+  padding: .5rem 1rem; background: #1b2a4a; border: 1px solid #5f78c0; border-radius: 8px;
+}
+button:active { background: #2a3d6a; }
+
+.inscription { margin-top: 1rem; color: #93a3cc; text-align: center; }
+.inscription h2 { margin: 0 0 .5rem; font-size: 1rem; font-weight: normal; letter-spacing: .05em; color: #93a3cc; }
+.inscription p { font-style: italic; line-height: 1.6; color: #dbe4ff; }
+
+/* The throne display under the pips: carvings light up, with glowing lines between them. */
+.throne { width: min(100%, 340px); margin: .75rem auto; }
+.throne-art { position: relative; border: 1px solid #26335a; border-radius: 6px; overflow: hidden; background: #0b1020; }
+.throne-base { display: block; width: 100%; height: auto; }
+.throne-art svg, #runes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.rune { position: absolute; opacity: 0; transition: opacity .6s; }
+.rune.lit { opacity: 1; }
+.seg {
+  fill: none; stroke: #e8ffff; stroke-width: 9; stroke-linecap: round;
+  filter: drop-shadow(0 0 7px #2fd0ff) drop-shadow(0 0 16px #2fd0ff);
+  stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .9s ease-in-out;
+}
+.seg.lit { stroke-dashoffset: 0; }
+.node { opacity: 0; transition: opacity .6s; }
+.node.lit { opacity: 1; }
+.node .streak { fill: rgba(159,246,255,.45); }
+.throne.complete .throne-art { box-shadow: 0 0 22px rgba(79,216,255,.55); border-color: #7fd8ff; }
+.portal { margin: .6rem 0 0; font-style: italic; color: #bcd0ff; text-align: center; }
+.portal[hidden] { display: none; }
