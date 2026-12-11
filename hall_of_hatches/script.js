@@ -85,6 +85,16 @@
     } catch (e) { /* no audio available */ }
   }
 
+  // iPhones and iPads silence web audio and speech while the ringer switch is on silent, unless the page
+  // asks for the "playback" audio session (Safari 17+). That has to happen in a user gesture and is
+  // untested for speech, so the page also tells iOS visitors to turn the ringer on.
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (isIOS) document.getElementById('ios-note').hidden = false;
+  document.addEventListener('pointerdown', function () {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* unsupported */ }
+  }, { once: true });
+
   function speak(head) {
     if ('speechSynthesis' in window && window.SpeechSynthesisUtterance) {
       const u = new SpeechSynthesisUtterance(head.word + '!');
