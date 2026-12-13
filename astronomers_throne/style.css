@@ -113,3 +113,29 @@ button:active { background: #2a3d6a; }
 .throne.complete .throne-art { box-shadow: 0 0 22px rgba(79,216,255,.55); border-color: #7fd8ff; }
 .portal { margin: .6rem 0 0; font-style: italic; color: #bcd0ff; text-align: center; }
 .portal[hidden] { display: none; }
+
+/* Proof code shown once the portal opens */
+.proof { text-align: center; }
+.proof[hidden] { display: none; }
+.code-label { margin: 1rem 0 .25rem; font-size: .95rem; font-weight: 700; color: #bcd0ff; }
+.proof-code {
+  margin: 0 0 1rem;
+  font: 700 2rem/1 ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: .15em; color: #cfeeff; text-shadow: 0 0 10px #7fd8ff;
+  user-select: all;
+}
+
+/* ?verify=true: show only the verification screen */
+.verify-mode header, .verify-mode main { display: none; }
+.verify { max-width: 28rem; margin: 2rem auto; padding: 0 1rem; text-align: center; }
+.verify[hidden] { display: none; }
+.verify input {
+  font: 700 1.4rem ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: .12em; text-transform: uppercase; text-align: center;
+  width: 11rem; padding: .4rem; border-radius: 4px; border: 2px solid #4a5f99;
+  background: #0b1230; color: inherit;
+}
+.verify form button { margin-left: .4rem; }
+.verify-result { min-height: 1.5rem; font-weight: 700; }
+.verify-result.ok { color: #8fdc8f; }
+.verify-result.bad { color: #ff8a80; }

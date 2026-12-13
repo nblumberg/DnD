@@ -52,6 +52,8 @@
   let pending = start.id;    // the constellation under the centre right now
   let dwellTimer = null;
   let solved = false;
+  const proofEl = document.getElementById('proof');
+  const proofCodeEl = document.getElementById('proof-code');
   let drag = null;           // { dx, dy } while dragging
 
   function setMessage(text) { messageEl.textContent = text; }
@@ -178,10 +180,50 @@
     });
     throne.classList.toggle('complete', solved);
     portalEl.hidden = !solved;
+    proofEl.hidden = !solved;
+  }
+
+  // ---- Proof codes -------------------------------------------------------
+  // A code is a random 4-character nonce plus a 4-character check derived from the nonce and SALT,
+  // e.g. K7QM-3FX9. Opening this page with ?verify=true lets the DM confirm a code is genuine.
+  // The salt is readable in this file: this deters guessing and copying, not a determined cheater.
+  const SALT = 'astronomers-throne/dream-star-sanctum/c41e8d';
+  const ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'; // no 0/O/1/I/L
+
+  // cyrb53: small, fast, deterministic string hash.
+  function hash53(str) {
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < str.length; i++) {
+      const ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+  }
+
+  function checkFor(nonce) {
+    let n = hash53(nonce + SALT), out = '';
+    for (let i = 0; i < 4; i++) { out += ALPHABET[n % ALPHABET.length]; n = Math.floor(n / ALPHABET.length); }
+    return out;
+  }
+
+  function makeCode() {
+    const bytes = new Uint8Array(4);
+    window.crypto.getRandomValues(bytes);
+    const nonce = Array.prototype.map.call(bytes, function (b) { return ALPHABET[b % ALPHABET.length]; }).join('');
+    return nonce + '-' + checkFor(nonce);
+  }
+
+  function isValidCode(raw) {
+    const c = String(raw).toUpperCase().replace(/[^A-Z0-9]/g, '');
+    return c.length === 8 && checkFor(c.slice(0, 4)) === c.slice(4);
   }
 
   function solve() {
     solved = true;
+    proofCodeEl.textContent = makeCode();
     setMessage('The runes blaze with light. A portal to the Dream Star Sanctum opens!');
     renderThrone();
   }
@@ -297,6 +339,22 @@
     const hash = sha256(code);
     const level = Object.keys(LEVEL_HASHES).find(function (k) { return LEVEL_HASHES[k] === hash; });
     return level || 'stars';
+  }
+
+  // ?verify=true turns the page into the DM's code-checking screen.
+  if (new URLSearchParams(location.search).get('verify') === 'true') {
+    document.body.classList.add('verify-mode');
+    document.getElementById('verify').hidden = false;
+    const input = document.getElementById('verify-input');
+    const result = document.getElementById('verify-result');
+    document.getElementById('verify-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const ok = isValidCode(input.value);
+      result.textContent = ok ? 'Valid code. This player opened the portal.' : 'Not a valid code.';
+      result.className = 'verify-result ' + (ok ? 'ok' : 'bad');
+    });
+    input.focus();
+    return;
   }
 
   const variant = levelFromUrl();
