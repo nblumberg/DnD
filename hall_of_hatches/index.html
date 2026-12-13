@@ -30,9 +30,21 @@
   <div class="teleport-inner">
     <h2>Baba Yaga!</h2>
     <p>The heads have spoken the syllables in their proper order. A swirl of light fills the hall and everyone within is whisked away to the study.</p>
+    <p class="code-label">Your proof code</p>
+    <p id="proof-code" class="proof-code" aria-live="polite"></p>
     <button id="teleport-close" type="button">Return to the hall</button>
   </div>
 </div>
+
+<section id="verify" class="verify" hidden>
+  <h2>Verify a proof code</h2>
+  <p>Enter the code a player was shown after the heads were solved.</p>
+  <form id="verify-form" autocomplete="off">
+    <input id="verify-input" type="text" maxlength="12" placeholder="XXXX-XXXX" spellcheck="false" autocapitalize="characters" aria-label="Proof code">
+    <button type="submit">Check</button>
+  </form>
+  <p id="verify-result" class="verify-result" aria-live="polite"></p>
+</section>
 
 <script src="script.js"></script>
 </body>
