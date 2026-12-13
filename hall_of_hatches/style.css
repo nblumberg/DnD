@@ -53,15 +53,13 @@ main { max-width: 1000px; margin: 0 auto; padding: 1rem; }
   justify-content: center;
   background: radial-gradient(circle at 50% 55%, #3b2a1a, #080503 75%);
 }
-.head { width: 80%; height: 80%; }
-/* Square crop of the monster art, edges softened into the dark cavity */
+/* The square head art fills the whole frame */
+.head { width: 100%; height: 100%; }
 .head-img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 55%, transparent 72%);
-  mask-image: radial-gradient(circle at 50% 50%, #000 55%, transparent 72%);
-  filter: drop-shadow(0 4px 6px rgba(0,0,0,.7));
+  object-fit: cover;
+  display: block;
 }
 
 /* Speech bubble shown when a head barks */
@@ -155,6 +153,31 @@ button#reset:hover, button#teleport-close:hover { background: #4d3a25; }
 }
 .teleport[hidden] { display: none; }
 .teleport-inner { max-width: 28rem; padding: 2rem; text-align: center; }
+.code-label { margin: 1.5rem 0 .25rem; font-size: .95rem; font-weight: 700; }
+.proof-code {
+  margin: 0 0 1.5rem;
+  font: 700 2rem/1 ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: .15em;
+  user-select: all;
+}
+
+/* ?verify=true: show only the verification screen */
+.verify-mode #wall, .verify-mode .status, .verify-mode .hint, .verify-mode .blurb { display: none; }
+.verify { max-width: 28rem; margin: 1.5rem auto; padding: 0 1rem; text-align: center; }
+.verify input {
+  font: 700 1.4rem ui-monospace, Menlo, Consolas, monospace;
+  letter-spacing: .12em; text-transform: uppercase; text-align: center;
+  width: 11rem; padding: .4rem; border-radius: 4px; border: 2px solid #6b4423;
+  background: #20140b; color: inherit;
+}
+.verify button {
+  font: inherit; padding: .5rem 1rem; margin-left: .4rem; cursor: pointer;
+  color: inherit; background: #3a2b1b; border: 1px solid #6b4423; border-radius: 4px;
+}
+.verify-result { min-height: 1.5rem; font-weight: 700; }
+.verify-result.ok { color: #8fdc8f; }
+.verify-result.bad { color: #ff8a80; }
+
 @keyframes swirl {
   from { opacity: 0; transform: scale(1.3) rotate(8deg); }
   to   { opacity: 1; transform: none; }

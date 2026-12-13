@@ -45,6 +45,10 @@
           </svg>
         </div>
         <p id="portal" class="portal" hidden>A point of light travels the runes, leaving glowing lines between them. A swirl of blue energy opens before the chair, and a faint voice calls, &ldquo;Help me.&rdquo; The portal stays open for 1 minute.</p>
+        <div id="proof" class="proof" hidden>
+          <p class="code-label">Your proof code</p>
+          <p id="proof-code" class="proof-code"></p>
+        </div>
       </section>
 
       <div class="status">
@@ -66,6 +70,16 @@
 
   </div>
 </main>
+
+<section id="verify" class="verify" hidden>
+  <h2>Verify a proof code</h2>
+  <p>Enter the code a player was shown after the portal opened.</p>
+  <form id="verify-form" autocomplete="off">
+    <input id="verify-input" type="text" maxlength="12" placeholder="XXXX-XXXX" spellcheck="false" autocapitalize="characters" aria-label="Proof code">
+    <button type="submit">Check</button>
+  </form>
+  <p id="verify-result" class="verify-result" aria-live="polite"></p>
+</section>
 
 <script src="script.js"></script>
 </body>
