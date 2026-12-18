@@ -10,7 +10,12 @@
     try {
       const storageString = localStorage.getItem(storageKey);
       if (storageString) {
-        return JSON.parse(storageString).sort(sortByName);
+        // Trim stray whitespace from older saves and drop duplicates that only differed by it.
+        const seen = new Set();
+        return JSON.parse(storageString)
+          .map(({ name, url }) => ({ name: String(name).trim(), url: String(url).trim() }))
+          .filter(({ url }) => (seen.has(url) ? false : seen.add(url)))
+          .sort(sortByName);
       }
       return [];
     } catch (e) {
@@ -63,11 +68,6 @@
     const iframe = document.createElement("img"); // 'iframe'
     iframe.src = url;
     li.append(iframe);
-
-    const option = document.createElement("option");
-    option.text = name;
-    option.value = url;
-    entrySelect.add(option);
   }
 
   const googleDriveUrlRegExp =
@@ -75,8 +75,8 @@
   const staticWikiaNoCookieNetRegExp = /^https:\/\/static.wikia.nocookie.net\//;
 
   function loadUrl() {
-    const name = nameInput.value;
-    let url = urlInput.value;
+    const name = nameInput.value.trim();
+    let url = urlInput.value.trim();
     if (!name || !url) {
       alert("Missing a value");
       return;
@@ -95,8 +95,8 @@
       }
     }
     const entry = { name, url };
+    hideRing();
     preview.src = url;
-    projectedWindow.postMessage({ type: "projector", url });
     const match = entries.find(({ url: u }) => u === url);
     if (match) {
       if (match.name !== name) {
@@ -110,11 +110,17 @@
       entries.sort(sortByName);
       setEntries();
       entryList.innerHTML = "";
-      entrySelect.innerHTML = "";
       entries.forEach(createEntry);
     }
-    entrySelect.selectedIndex = entries.indexOf(entry);
-    document.querySelector(`section.left img[src="${url}"]`).scrollIntoView();
+    entrySearch.value = name;
+    const target = getProjectedWindow();
+    if (target) {
+      target.postMessage({ type: "projector", url });
+    }
+    const thumb = Array.from(entryList.querySelectorAll("img")).find((img) => img.getAttribute("src") === url);
+    if (thumb) {
+      thumb.scrollIntoView();
+    }
   }
 
   function findEntry(target) {
@@ -138,17 +144,78 @@
     loadUrl();
   }
 
-  function loadSelect(option) {
-    const { text: name, value: url } = option;
-    nameInput.value = name;
-    urlInput.value = url;
-    loadUrl();
-    const entry = Array.from(document.getElementsByClassName("entry")).find(
-      ({ dataset }) => dataset.url === url
-    );
-    if (entry) {
-      entry.scrollIntoView();
+  // ---- Autocomplete / dropdown for saved entries ----
+  let visibleOptions = [];
+  let activeIndex = -1;
+
+  function renderOptions(filter) {
+    const text = filter.trim().toLowerCase();
+    visibleOptions = entries.filter(({ name }) => name.toLowerCase().includes(text));
+    entryOptions.innerHTML = "";
+    visibleOptions.forEach(({ name, url }, i) => {
+      const li = document.createElement("li");
+      li.id = `entryOption${i}`;
+      li.setAttribute("role", "option");
+      li.dataset.index = i;
+      li.title = url;
+      const at = text ? name.toLowerCase().indexOf(text) : -1;
+      if (at >= 0) {
+        li.append(name.slice(0, at));
+        const mark = document.createElement("mark");
+        mark.textContent = name.slice(at, at + text.length);
+        li.append(mark, name.slice(at + text.length));
+      } else {
+        li.textContent = name;
+      }
+      entryOptions.append(li);
+    });
+    if (!visibleOptions.length) {
+      const li = document.createElement("li");
+      li.className = "empty";
+      li.setAttribute("role", "presentation");
+      li.textContent = entries.length ? "No matches" : "No saved entries yet";
+      entryOptions.append(li);
     }
+    setActive(visibleOptions.length && text ? 0 : -1);
+  }
+
+  function setActive(index) {
+    activeIndex = index;
+    Array.from(entryOptions.querySelectorAll('[role="option"]')).forEach((li, i) => {
+      li.setAttribute("aria-selected", String(i === index));
+      if (i === index) {
+        li.scrollIntoView({ block: "nearest" });
+      }
+    });
+    if (index >= 0) {
+      entrySearch.setAttribute("aria-activedescendant", `entryOption${index}`);
+    } else {
+      entrySearch.removeAttribute("aria-activedescendant");
+    }
+  }
+
+  function openOptions(filter) {
+    renderOptions(filter);
+    entryOptions.hidden = false;
+    entrySearch.setAttribute("aria-expanded", "true");
+  }
+
+  function closeOptions() {
+    entryOptions.hidden = true;
+    entrySearch.setAttribute("aria-expanded", "false");
+    entrySearch.removeAttribute("aria-activedescendant");
+  }
+
+  function chooseOption(index) {
+    const choice = visibleOptions[index];
+    if (!choice) {
+      return;
+    }
+    nameInput.value = choice.name;
+    urlInput.value = choice.url;
+    entrySearch.value = choice.name;
+    closeOptions();
+    loadUrl();
   }
 
   function removeEntry(target) {
@@ -204,18 +271,110 @@
   const urlInput = document.getElementById("url");
   const loadButton = document.getElementById("load");
   const preview = document.getElementById("selectionPreview");
+  const pointerRing = document.getElementById("pointerRing");
   const entryList = document.getElementById("entryList");
-  const entrySelect = document.getElementById("entries");
+  const entrySearch = document.getElementById("entrySearch");
+  const entryOptions = document.getElementById("entryOptions");
+
+  // ---- Pointer ring: hold the mouse down on the preview to point at a spot; the projector shows it too ----
+  // Positions are sent as fractions (0-1) of the picture itself, so they land in the same place however
+  // large each window draws it. The ring's size is also a fraction of the picture.
+  const RING_FRACTION = 0.1;
+  let pointing = false;
+
+  // The area the picture really occupies inside an object-fit: contain <img> (excluding the letterbox bars).
+  function pictureRect(img) {
+    const box = img.getBoundingClientRect();
+    if (!img.naturalWidth || !img.naturalHeight) {
+      return null;
+    }
+    const scale = Math.min(box.width / img.naturalWidth, box.height / img.naturalHeight);
+    const width = img.naturalWidth * scale;
+    const height = img.naturalHeight * scale;
+    return { left: box.left + (box.width - width) / 2, top: box.top + (box.height - height) / 2, width, height };
+  }
+
+  function pointOnPicture(event) {
+    const rect = pictureRect(preview);
+    if (!rect) {
+      return null;
+    }
+    const x = (event.clientX - rect.left) / rect.width;
+    const y = (event.clientY - rect.top) / rect.height;
+    return x < 0 || x > 1 || y < 0 || y > 1 ? null : { x, y };
+  }
+
+  function sendPointer(pointer) {
+    if (projectedWindow && !projectedWindow.closed) {
+      projectedWindow.postMessage({ type: "projector", pointer });
+    }
+  }
+
+  function showRing(point) {
+    const rect = pictureRect(preview);
+    const parent = preview.parentElement.getBoundingClientRect();
+    const size = Math.max(24, Math.min(rect.width, rect.height) * RING_FRACTION);
+    pointerRing.style.width = pointerRing.style.height = `${size}px`;
+    pointerRing.style.left = `${rect.left - parent.left + point.x * rect.width}px`;
+    pointerRing.style.top = `${rect.top - parent.top + point.y * rect.height}px`;
+    pointerRing.hidden = false;
+    sendPointer(point);
+  }
+
+  function hideRing() {
+    if (!pointing && pointerRing.hidden) {
+      return;
+    }
+    pointing = false;
+    pointerRing.hidden = true;
+    sendPointer(null);
+  }
+
+  preview.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "mouse" && event.button !== 0) {
+      return;
+    }
+    const point = pointOnPicture(event);
+    if (!point) {
+      return;
+    }
+    event.preventDefault();
+    pointing = true;
+    showRing(point);
+  });
+  preview.addEventListener("pointermove", (event) => {
+    if (!pointing) {
+      return;
+    }
+    const point = event.pointerType === "mouse" && !(event.buttons & 1) ? null : pointOnPicture(event);
+    if (point) {
+      showRing(point);
+    } else {
+      hideRing();
+    }
+  });
+  ["pointerup", "pointercancel", "pointerleave"].forEach((type) => preview.addEventListener(type, hideRing));
+  window.addEventListener("resize", hideRing);
 
   const storageKey = "projectorEntries";
   const entries = getEntries();
+  setEntries(); // write back the cleaned list (trimmed, de-duplicated)
   entries.forEach(createEntry);
 
-  const projectedWindow = window.open(
-    "projectorWindow.html",
-    "projected",
-    "popup,left=0,top=0,location=no,toolbar=no,menubar=no,scrollbars=no,resizable=yes"
-  );
+  // The projected popup can be blocked by the browser (it is opened without a click on page load)
+  // or closed later, so look it up each time and reopen it on demand (a Load click is a user gesture).
+  let projectedWindow = null;
+  function getProjectedWindow() {
+    if (!projectedWindow || projectedWindow.closed) {
+      projectedWindow = window.open(
+        "projectorWindow.html",
+        "projected",
+        "popup,left=0,top=0,location=no,toolbar=no,menubar=no,scrollbars=no,resizable=yes"
+      );
+    }
+    return projectedWindow;
+  }
+  getProjectedWindow();
 
   urlInput.addEventListener("keyup", (event) => {
     if (event.key === "Enter") {
@@ -224,8 +383,50 @@
   });
   loadButton.addEventListener("click", loadUrl);
   document.body.addEventListener("click", delegatedClickHandlers);
-  entrySelect.addEventListener("change", (event) => {
-    const { target: selectElement } = event;
-    loadSelect(selectElement.item(selectElement.selectedIndex));
+  // Opening the list shows everything; typing narrows it.
+  entrySearch.addEventListener("focus", () => {
+    entrySearch.select();
+    openOptions("");
+  });
+  entrySearch.addEventListener("click", () => {
+    if (entryOptions.hidden) {
+      openOptions("");
+    }
+  });
+  entrySearch.addEventListener("input", () => openOptions(entrySearch.value));
+  entrySearch.addEventListener("keydown", (event) => {
+    const count = visibleOptions.length;
+    switch (event.key) {
+      case "ArrowDown":
+      case "ArrowUp": {
+        event.preventDefault();
+        if (entryOptions.hidden) {
+          openOptions("");
+        }
+        if (count) {
+          const step = event.key === "ArrowDown" ? 1 : -1;
+          setActive(activeIndex < 0 ? (step > 0 ? 0 : count - 1) : (activeIndex + step + count) % count);
+        }
+        break;
+      }
+      case "Enter":
+        if (!entryOptions.hidden && activeIndex >= 0) {
+          event.preventDefault();
+          chooseOption(activeIndex);
+        }
+        break;
+      case "Escape":
+        closeOptions();
+        break;
+    }
+  });
+  entrySearch.addEventListener("blur", closeOptions);
+  // mousedown (not click) so the choice lands before the input loses focus and closes the list.
+  entryOptions.addEventListener("mousedown", (event) => {
+    event.preventDefault();
+    const li = event.target.closest('[role="option"]');
+    if (li) {
+      chooseOption(Number(li.dataset.index));
+    }
   });
 })();

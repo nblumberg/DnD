@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="color-scheme" content="dark">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Projector</title>
     <link type="text/css" rel="stylesheet" href="style.css" />
 </head>
@@ -18,14 +20,21 @@
                 <input id="url" type="url"/>
                 <button id="load">Load</button>
             </div>
-            <div>
-                <select id="entries"></select>
+            <div class="combobox">
+                <label for="entrySearch">Saved</label>
+                <div class="combobox-field">
+                    <input id="entrySearch" type="text" role="combobox" autocomplete="off" spellcheck="false"
+                           placeholder="Search saved entries…" aria-autocomplete="list"
+                           aria-expanded="false" aria-controls="entryOptions"/>
+                    <ul id="entryOptions" class="combobox-options" role="listbox" aria-label="Saved entries" hidden></ul>
+                </div>
             </div>
         </div>
         <ul id="entryList" class="entries"></ul>
     </section>
     <section class="right">
-        <img id="selectionPreview"></img>
+        <img id="selectionPreview" alt="Preview of the projected image" draggable="false">
+        <div id="pointerRing" class="pointer-ring" hidden></div>
     </section>
 </div>
 <script src="index.js"></script>
