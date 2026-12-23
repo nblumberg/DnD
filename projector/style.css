@@ -74,7 +74,9 @@ button:hover { background: var(--panel-hover); }
 
 /* Autocomplete dropdown */
 .combobox { align-items: flex-start; }
-.combobox-field { flex: 1 1 auto; position: relative; }
+.combobox-field { flex: 1 1 auto; min-width: 0; position: relative; }
+/* The two file buttons take only the width of their icon; the search box gets the rest. */
+.icon-button { flex: 0 0 auto; line-height: 1; padding: .4rem .5rem; }
 .combobox-field input { box-sizing: border-box; width: 100%; }
 
 .combobox-options {

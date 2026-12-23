@@ -6,16 +6,20 @@
     return a.name < b.name ? -1 : 1;
   }
 
+  // Trim stray whitespace and drop duplicates that only differed by it (or are repeated URLs).
+  function normalizeEntries(list) {
+    const seen = new Set();
+    return list
+      .map(({ name, url }) => ({ name: String(name).trim(), url: String(url).trim() }))
+      .filter(({ name, url }) => name && url && (seen.has(url) ? false : seen.add(url)))
+      .sort(sortByName);
+  }
+
   function getEntries() {
     try {
       const storageString = localStorage.getItem(storageKey);
       if (storageString) {
-        // Trim stray whitespace from older saves and drop duplicates that only differed by it.
-        const seen = new Set();
-        return JSON.parse(storageString)
-          .map(({ name, url }) => ({ name: String(name).trim(), url: String(url).trim() }))
-          .filter(({ url }) => (seen.has(url) ? false : seen.add(url)))
-          .sort(sortByName);
+        return normalizeEntries(JSON.parse(storageString));
       }
       return [];
     } catch (e) {
@@ -275,6 +279,9 @@
   const entryList = document.getElementById("entryList");
   const entrySearch = document.getElementById("entrySearch");
   const entryOptions = document.getElementById("entryOptions");
+  const saveFileButton = document.getElementById("saveFile");
+  const loadFileButton = document.getElementById("loadFile");
+  const loadFileInput = document.getElementById("loadFileInput");
 
   // ---- Pointer ring: hold the mouse down on the preview to point at a spot; the projector shows it too ----
   // Positions are sent as fractions (0-1) of the picture itself, so they land in the same place however
@@ -356,6 +363,78 @@
   ["pointerup", "pointercancel", "pointerleave"].forEach((type) => preview.addEventListener(type, hideRing));
   window.addEventListener("resize", hideRing);
 
+  // ---- Save / load the saved entries to / from a file ----
+  const FILE_TYPES = [{ description: "Projector entries (JSON)", accept: { "application/json": [".json"] } }];
+  const DEFAULT_FILE_NAME = "projector-entries.json";
+
+  // Chrome/Edge offer real file dialogs (showSaveFilePicker / showOpenFilePicker); other browsers fall back
+  // to a download and a file <input>, and the browser decides how to prompt.
+  async function saveEntriesToFile() {
+    const json = JSON.stringify(entries, null, 2);
+    try {
+      if (window.showSaveFilePicker) {
+        const handle = await window.showSaveFilePicker({ suggestedName: DEFAULT_FILE_NAME, types: FILE_TYPES });
+        const writable = await handle.createWritable();
+        await writable.write(json);
+        await writable.close();
+      } else {
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+        link.download = DEFAULT_FILE_NAME;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      }
+    } catch (e) {
+      if (e.name !== "AbortError") {
+        alert(`Could not save the file: ${e.message}`);
+      }
+    }
+  }
+
+  function replaceEntries(list) {
+    entries.length = 0;
+    entries.push(...list);
+    setEntries();
+    entryList.innerHTML = "";
+    entries.forEach(createEntry);
+    entrySearch.value = "";
+  }
+
+  function applyLoadedText(text) {
+    let list;
+    try {
+      list = JSON.parse(text);
+      if (!Array.isArray(list) || !list.every((e) => e && typeof e.name === "string" && typeof e.url === "string")) {
+        throw new Error("not a list of { name, url } entries");
+      }
+    } catch (e) {
+      alert(`That file is not a valid projector entries file (${e.message}).`);
+      return;
+    }
+    const loaded = normalizeEntries(list);
+    if (entries.length && !confirm(`Replace your ${entries.length} saved entries with the ${loaded.length} in this file?`)) {
+      return;
+    }
+    replaceEntries(loaded);
+  }
+
+  async function loadEntriesFromFile() {
+    if (!window.showOpenFilePicker) {
+      loadFileInput.click();
+      return;
+    }
+    try {
+      const [handle] = await window.showOpenFilePicker({ types: FILE_TYPES, multiple: false });
+      applyLoadedText(await (await handle.getFile()).text());
+    } catch (e) {
+      if (e.name !== "AbortError") {
+        alert(`Could not read the file: ${e.message}`);
+      }
+    }
+  }
+
   const storageKey = "projectorEntries";
   const entries = getEntries();
   setEntries(); // write back the cleaned list (trimmed, de-duplicated)
@@ -376,9 +455,20 @@
   }
   getProjectedWindow();
 
-  urlInput.addEventListener("keyup", (event) => {
-    if (event.key === "Enter") {
-      loadUrl();
+  [nameInput, urlInput].forEach((input) =>
+    input.addEventListener("keyup", (event) => {
+      if (event.key === "Enter") {
+        loadUrl();
+      }
+    })
+  );
+  saveFileButton.addEventListener("click", saveEntriesToFile);
+  loadFileButton.addEventListener("click", loadEntriesFromFile);
+  loadFileInput.addEventListener("change", async () => {
+    const [file] = loadFileInput.files;
+    loadFileInput.value = ""; // so choosing the same file again still fires "change"
+    if (file) {
+      applyLoadedText(await file.text());
     }
   });
   loadButton.addEventListener("click", loadUrl);
