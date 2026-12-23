@@ -1,0 +1,12 @@
+{
+  "name": "a-tragedy-in-the-making",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Phone-friendly companion for the \"A Tragedy in the Making\" play: roles, handout lines, and timing.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
