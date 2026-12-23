@@ -9,7 +9,7 @@ import { Graphic } from "./graphic";
 import { Hand } from "./hand";
 import { Handout } from "./handout";
 import { Id } from "./ids";
-import { JukeboxTrack } from "./jukeboxTrack";
+import { JukeboxTrack } from "./jukebox";
 import { Macro } from "./macro";
 import { Page } from "./page";
 import { Pathv2 } from "./pathV2";
@@ -18,22 +18,29 @@ import { Player } from "./player";
 import { RollableTable, TableItem } from "./rollableTable";
 import { Text } from "./text";
 
-export interface Roll20BaseObject {
+export interface APIObject {
   /**
    * A unique ID for this object. Globally unique across all objects in this game. Read-only.
+   * @readonly
    */
-  _id: Id;
+  readonly id: Id;
   /**
    * Can be used to identify the object type or search for the object. Read-only.
+   * @readonly
    */
-  _type: string;
+  readonly type: string;
+
+  get<K extends keyof this>(attribute: K): this[K];
+  set<K extends keyof this>(attribute: K, value: this[K]): void;
+  set(attributes: Partial<this>): void;
 }
 
-export interface Roll20Object extends Roll20BaseObject {
+export interface Roll20Object extends APIObject {
   /**
    * ID of the page the object is in. Read-only.
+   * @readonly
    */
-  _pageid: Id;
+  readonly pageid: Id;
 }
 
 export interface CreatableRoll20Object {

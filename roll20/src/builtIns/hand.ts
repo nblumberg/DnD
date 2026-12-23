@@ -1,14 +1,16 @@
 import { Id, IdList } from "./ids";
-import { Roll20BaseObject } from "./roll20Objects";
+import { APIObject } from "./roll20Objects";
 
-export interface Hand extends Roll20BaseObject {
+export interface Hand extends APIObject {
   /**
    * ID of the player to whom the hand belongs
    * @default ""
+   * @readonly
    */
-  _parentid: Id;
+  readonly parentid: Id;
 
-  _type: "hand";
+  /** @readonly */
+  readonly type: "hand";
 
   /**
    * comma-delimited list of cards currently in the hand. Note that this is no longer read only. Ideally, it should only be adjusted with the card deck functions.
@@ -21,4 +23,9 @@ export interface Hand extends Roll20BaseObject {
    * @default "bydeck"
    */
   currentView: "bydeck" | "bycard";
+}
+
+type _Hand = Hand;
+declare global {
+  type Hand = _Hand;
 }

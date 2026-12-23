@@ -1,9 +1,10 @@
 import { AvatarImgSrc } from "./avatarImgSrc";
 import { Id } from "./ids";
-import { CreatableRoll20Object, Roll20BaseObject } from "./roll20Objects";
+import { APIObject, CreatableRoll20Object } from "./roll20Objects";
 
-export interface RollableTable extends Roll20BaseObject, CreatableRoll20Object {
-  _type: "rollabletable";
+export interface RollableTable extends APIObject, CreatableRoll20Object {
+  /** @readonly */
+  readonly type: "rollabletable";
 
   /**
    * The name of the table.
@@ -16,13 +17,15 @@ export interface RollableTable extends Roll20BaseObject, CreatableRoll20Object {
   showplayers: boolean;
 }
 
-export interface TableItem extends Roll20BaseObject, CreatableRoll20Object {
+export interface TableItem extends APIObject, CreatableRoll20Object {
   /**
    * ID of the table this item belongs to. Read-only.
+   * @readonly
    */
-  _rollabletableid: Id;
+  readonly rollabletableid: Id;
 
-  _type: "tableitem";
+  /** @readonly */
+  readonly type: "tableitem";
 
   /**
    * URL to an image used for the table item. See the note about avatar and imgsrc restrictions below.
@@ -38,4 +41,11 @@ export interface TableItem extends Roll20BaseObject, CreatableRoll20Object {
    * @default 1
    */
   weight: number;
+}
+
+type _RollableTable = RollableTable;
+type _TableItem = TableItem;
+declare global {
+  type RollableTable = _RollableTable;
+  type TableItem = _TableItem;
 }

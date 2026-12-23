@@ -20,8 +20,9 @@ export interface Pathv2
     Coordinate {
   /**
    * Can be used to identify the object type or search for the object. Read-only.
+   * @readonly
    */
-  _type: "pathv2";
+  readonly type: "pathv2";
 
   /**
    * Dynamic Lighting Barrier type
@@ -53,4 +54,9 @@ export interface Pathv2
   stroke: Color;
 
   stroke_width: number;
+}
+
+type _Pathv2 = Pathv2;
+declare global {
+  type Pathv2 = _Pathv2;
 }

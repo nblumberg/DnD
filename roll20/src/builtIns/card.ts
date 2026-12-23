@@ -1,13 +1,15 @@
 import { Id } from "./ids";
-import { Roll20BaseObject } from "./roll20Objects";
+import { APIObject } from "./roll20Objects";
 
-export interface Card extends Roll20BaseObject {
+export interface Card extends APIObject {
   /**
    * ID of the deck
+   * @readonly
    */
-  _deckid: Id;
+  readonly deckid: Id;
 
-  _type: "card";
+  /** @readonly */
+  readonly type: "card";
 
   /**
    * Front of the card
@@ -23,4 +25,9 @@ export interface Card extends Roll20BaseObject {
    * Name of the card
    */
   name: string;
+}
+
+type _Card = Card;
+declare global {
+  type Card = _Card;
 }

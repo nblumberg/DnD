@@ -1,37 +1,43 @@
-import { Roll20BaseObject } from "./roll20Objects";
+import { APIObject } from "./roll20Objects";
 
-export interface Deck extends Roll20BaseObject {
+export interface Deck extends APIObject {
   /**
    * what internal card sequencer index is used to advance the deck when drawing cards.
    * @default -1
+   * @readonly
    */
-  _cardSequencer: number;
+  readonly cardSequencer: number;
   /**
    * a comma-delimited list of cards which are currently in the deck (including those which have been played to the tabletop/hands). Changes when the deck is shuffled.
    * @default ""
+   * @readonly
    */
-  _currentDeck: string;
+  readonly currentDeck: string;
   /**
    * the current index of our place in the deck, 'what card will be drawn next?'
    * @default -1
+   * @readonly
    */
-  _currentIndex: number;
+  readonly currentIndex: number;
   /**
    * show the current card on top of the deck.
    * @default true
+   * @readonly
    */
-  _currentCardShown: boolean;
+  readonly currentCardShown: boolean;
 
   /**
    * what's the current discard pile for this deck? comma-delimited list of cards. These are cards which have been removed from play and will not be put back into the deck on a shuffle until a recall is performed.
    * @default ""
+   * @readonly
    */
-  _discardPile: string;
+  readonly discardPile: string;
 
   /**
    * @default "deck"
+   * @readonly
    */
-  _type: "deck";
+  readonly type: "deck";
 
   /**
    * the 'back' of the cards for this deck.
@@ -121,4 +127,9 @@ export interface Deck extends Roll20BaseObject {
    * @default false
    */
   shown: boolean;
+}
+
+type _Deck = Deck;
+declare global {
+  type Deck = _Deck;
 }

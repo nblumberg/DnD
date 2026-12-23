@@ -1,5 +1,5 @@
 import { Id, IdList } from "./ids";
-import { Roll20BaseObject } from "./roll20Objects";
+import { APIObject } from "./roll20Objects";
 
 type DarknessEffect = "none" | "darkfog" | "lightfog";
 
@@ -22,17 +22,19 @@ type GridType = "square" | "hex" | "hexr";
  */
 type JukeboxTrigger = "nonestopall" | Id;
 
-export interface Page extends Roll20BaseObject {
+export interface Page extends APIObject {
   /**
    * Read only
+   * @readonly
    */
-  _type: "page";
+  readonly type: "page";
 
   /**
    * Comma-delimited list of IDs specifying the ordering of objects on the page. toFront and toBack (and their associated context menu items) can re-order this list. Read-only.
    * @default ""
+   * @readonly
    */
-  _zorder: IdList;
+  readonly zorder: IdList;
 
   /**
    * Hexadecimal color of the map background.
@@ -189,4 +191,15 @@ export interface Page extends Roll20BaseObject {
    * @default 25
    */
   width: number;
+
+  /**
+   * Height in units.
+   * @default 25
+   */
+  height: number;
+}
+
+type _Page = Page;
+declare global {
+  type Page = _Page;
 }

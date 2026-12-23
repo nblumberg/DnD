@@ -59,8 +59,9 @@ type PinIcon =
 export interface Pin extends Roll20Object, Coordinate {
   /**
    * Read only
+   * @readonly
    */
-  _type: "pin";
+  readonly type: "pin";
 
   /**
    * Format for automatically generated notes. Valid values: "" (empty string), "blockquote".
@@ -225,4 +226,9 @@ export interface Pin extends Roll20Object, Coordinate {
    * @default ""
    */
   visibleTo: All | "";
+}
+
+type _Pin = Pin;
+declare global {
+  type Pin = _Pin;
 }

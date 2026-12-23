@@ -6,8 +6,9 @@ import { CreatableRoll20Object } from "./roll20Objects";
 export interface Text extends CreatableRoll20Object, ControlledObject, Rect {
   /**
    * Read only
+   * @readonly
    */
-  _type: "text";
+  readonly type: "text";
 
   color: Color;
 
@@ -26,4 +27,9 @@ export interface Text extends CreatableRoll20Object, ControlledObject, Rect {
   stroke: ColorOrTransparent;
 
   text: string;
+}
+
+type _Text = Text;
+declare global {
+  type Text = _Text;
 }

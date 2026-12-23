@@ -1,23 +1,26 @@
 import { Id } from "./ids";
-import { Roll20BaseObject } from "./roll20Objects";
-
-export interface Campaign extends Roll20BaseObject {
+import { APIObject } from "./roll20Objects";
+export interface Campaign extends APIObject {
   /**
    * A unique ID for this object. Globally unique across all objects in this game. Read-only.
+   * @readonly
    */
-  _id: "root";
+  readonly id: "root";
   /**
    * A JSON string which contains data about the folder structure of the game. Read-only.
+   * @readonly
    */
-  _journalfolder: string;
+  readonly journalfolder: string;
   /**
    * A JSON string which contains data about the jukebox playlist structure of the game. Read-only.
+   * @readonly
    */
-  _jukeboxfolder: string;
+  readonly jukeboxfolder: string;
   /**
    * Read only
+   * @readonly
    */
-  _type: "campaign";
+  readonly type: "campaign";
 
   /**
    * When true, players will see objects on the foreground layer. When false, they will not.
@@ -54,4 +57,12 @@ export interface Campaign extends Roll20BaseObject {
    * @default "".
    */
   turnorder: string;
+}
+
+declare global {
+  /**
+   * A function which returns the Campaign object. Since there is only one campaign, this global always points to the only campaign in the game. Useful for doing things like checking to see if an object is on the active page using Campaign().get("playerpageid").
+   * @returns {_Campaign} The Campaign object. Since there is only one campaign, this global always points to the only campaign in the game. Useful for doing things like checking to see if an object is on the active page using Campaign().get("playerpageid").
+   */
+  function Campaign(): Campaign;
 }

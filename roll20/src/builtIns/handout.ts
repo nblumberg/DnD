@@ -1,22 +1,24 @@
 import { AvatarImgSrc } from "./avatarImgSrc";
 import { BioGmNotesNotes } from "./bioGmNotesNotes";
 import { IdList } from "./ids";
-import { CreatableRoll20Object, Roll20BaseObject } from "./roll20Objects";
+import { APIObject, CreatableRoll20Object } from "./roll20Objects";
 
 /**
  * Note: The API does not have access to the folder hierarchy. API created handouts will be placed at the root level.
  */
-export interface Handout extends Roll20BaseObject, CreatableRoll20Object {
+export interface Handout extends APIObject, CreatableRoll20Object {
   /**
    * A JSON string containing an array of pin objects associated with parts of this handout
    * @default "[]"
+   * @readonly
    */
-  _pins: string;
+  readonly pins: string;
 
   /**
    * Read-only identifier for the object type
+   * @readonly
    */
-  _type: "handout";
+  readonly type: "handout";
 
   /**
    * @default false
@@ -61,4 +63,9 @@ export interface Handout extends Roll20BaseObject, CreatableRoll20Object {
    * @default ""
    */
   notes: BioGmNotesNotes;
+}
+
+type _Handout = Handout;
+declare global {
+  type Handout = _Handout;
 }

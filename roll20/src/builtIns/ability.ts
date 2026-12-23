@@ -1,19 +1,21 @@
-import { CreatableRoll20Object, Roll20BaseObject } from "./roll20Objects";
+import { APIObject, CreatableRoll20Object } from "./roll20Objects";
 
-export interface Ability extends Roll20BaseObject, CreatableRoll20Object {
+export interface Ability extends APIObject, CreatableRoll20Object {
   /**
    * Can be used to identify the object type or search for the object.
    * Read-only.
    * @default "ability"
+   * @readonly
    */
-  _type: "ability";
+  readonly type: "ability";
 
   /**
    * ID of the character this ability belongs to.
    * Read-only. Mandatory when using createObj.
    * @default ""
+   * @readonly
    */
-  _characterid: string;
+  readonly characterid: string;
 
   /**
    * The text of the ability.
@@ -38,4 +40,9 @@ export interface Ability extends Roll20BaseObject, CreatableRoll20Object {
    * @default false
    */
   istokenaction: boolean;
+}
+
+type _Ability = Ability;
+declare global {
+  type Ability = _Ability;
 }

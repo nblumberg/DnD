@@ -1,22 +1,24 @@
-import { CreatableRoll20Object, Roll20BaseObject } from "./roll20Objects";
+import { APIObject, CreatableRoll20Object } from "./roll20Objects";
 
 /**
  *  Important: See the note below about working with Character Sheets for information on how Character Sheet default values affect the use of Attributes.
  */
-export interface Attribute extends Roll20BaseObject, CreatableRoll20Object {
+export interface Attribute extends APIObject, CreatableRoll20Object {
   /**
    * Can be used to identify the object type or search for the object.
    * Read-only.
    * @default "attribute"
+   * @readonly
    */
-  _type: "attribute";
+  readonly type: "attribute";
 
   /**
    * ID of the character this attribute belongs to.
    * Read-only. Mandatory when using createObj.
    * @default ""
+   * @readonly
    */
-  _characterid: string;
+  readonly characterid: string;
 
   /**
    * Name of the attribute.
@@ -39,4 +41,9 @@ export interface Attribute extends Roll20BaseObject, CreatableRoll20Object {
    * @default ""
    */
   max: string;
+}
+
+type _Attribute = Attribute;
+declare global {
+  type Attribute = _Attribute;
 }

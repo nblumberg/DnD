@@ -1,6 +1,8 @@
 import { AvatarImgSrc } from "./avatarImgSrc";
 import { BioGmNotesNotes } from "./bioGmNotesNotes";
-import { CreatableRoll20Object, Roll20BaseObject } from "./roll20Objects";
+import { DnD2014CharacterAttributes } from "./dNd2014Character";
+import { Graphic } from "./graphic";
+import { APIObject, CreatableRoll20Object } from "./roll20Objects";
 
 /**
  * Working with Character Sheets
@@ -22,16 +24,18 @@ import { CreatableRoll20Object, Roll20BaseObject } from "./roll20Objects";
  *
  * In the case that the requested attribute does not exist, getAttrByName() will return undefined.
  */
-export interface Character extends Roll20BaseObject, CreatableRoll20Object {
+export interface Character extends APIObject, CreatableRoll20Object, DnD2014CharacterAttributes {
   /**
    * A JSON string that contains the data for the Character's default token if one is set. Note that this is a "blob" similar to "bio" and "notes", so you must pass a callback function to get(). Read-only.
    * @default ""
+   * @readonly
    */
-  _defaulttoken: string;
+  readonly defaulttoken: string;
   /**
    * Read only
+   * @readonly
    */
-  _type: "character";
+  readonly type: "character";
 
   /**
    * @default false
@@ -77,4 +81,17 @@ export interface Character extends Roll20BaseObject, CreatableRoll20Object {
    * @default ""
    */
   name: string;
+}
+
+
+type _Character = Character;
+declare global {
+  type Character = _Character;
+
+  /**
+   * Sets the default token for the supplied Character Object to the details of the supplied Token Object. Both objects must already exist. This will overwrite any default token currently associated with the character.
+   * @param {Character} character The character object for which to set the default token.
+   * @param {Graphic} token The token object to set as the default token for the character.
+   */
+  function setDefaultTokenForCharacter(character: Character, token: Graphic): void;
 }
