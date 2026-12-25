@@ -28,6 +28,9 @@
                            aria-expanded="false" aria-controls="entryOptions"/>
                     <ul id="entryOptions" class="combobox-options" role="listbox" aria-label="Saved entries" hidden></ul>
                 </div>
+                <button id="saveFile" class="icon-button" type="button" title="Save the saved entries to a file" aria-label="Save entries to a file">💾</button>
+                <button id="loadFile" class="icon-button" type="button" title="Load saved entries from a file" aria-label="Load entries from a file">📂</button>
+                <input id="loadFileInput" type="file" accept=".json,application/json" hidden>
             </div>
         </div>
         <ul id="entryList" class="entries"></ul>
